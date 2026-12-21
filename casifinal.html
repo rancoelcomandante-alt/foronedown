@@ -1,0 +1,3162 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Súper Azul — Un rincón para ti</title>
+  <!-- Google Fonts con respaldos suaves del sistema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Quicksand:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue-deep: #0b1730;
+      --blue-mid: #162b52;
+      --blue-soft: #b8dcff;
+      --blue-accent: #4a89e8;
+      --blue-accent-dark: #356ec6;
+      --lavender-soft: #e6e0fb;
+      --cream: #fffdf8;
+      --gold-soft: #e2be74;
+      --ink: #22324d;
+      --ink-soft: #536684;
+      --glass-bg: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --shadow-soft: 0 20px 52px rgba(26, 52, 98, 0.18), 0 4px 12px rgba(26, 52, 98, 0.08);
+    }
+
+    /* En modo solo lectura se oculta cualquier control de edición */
+    .readonly-mode .edit-only {
+      display: none !important;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', 'Quicksand', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #0b1730 0%, #162b52 55%, #244579 100%);
+      color: #f4f8ff;
+      user-select: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    .font-round {
+      font-family: 'Quicksand', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .font-hand {
+      font-family: 'Caveat', 'Segoe Script', 'Brush Script MT', cursive;
+    }
+
+    /* ---------- Utilidades generales ---------- */
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+    }
+
+    /* Canvas de estrellas del cielo nocturno */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    /* Pantallas principales */
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Scrollbar delicado */
+    .soft-scroll {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(96, 149, 224, 0.5) rgba(208, 228, 252, 0.25);
+    }
+    .soft-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .soft-scroll::-webkit-scrollbar-track { background: rgba(208, 228, 252, 0.25); border-radius: 99px; }
+    .soft-scroll::-webkit-scrollbar-thumb { background: rgba(96, 149, 224, 0.5); border-radius: 99px; }
+    .soft-scroll::-webkit-scrollbar-thumb:hover { background: rgba(74, 137, 232, 0.78); }
+
+    /* Botones redondeados */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, #5d9ef5, #3d7cd8);
+      box-shadow: 0 7px 18px rgba(61, 124, 216, 0.28);
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid rgba(110, 155, 220, 0.34);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .btn-ghost:hover:not(:disabled) { background: #ffffff; }
+    .btn-ghost:active:not(:disabled) { transform: scale(0.97); }
+    .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid rgba(120, 165, 225, 0.28);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+      padding: 0;
+    }
+    .btn-icon:hover { background: #eef6ff; }
+    .btn-icon.danger:hover { background: #fff0f2; color: #c73c58; border-color: rgba(220, 80, 110, 0.35); }
+
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+    /* =========================================================
+       PANTALLA 1: EL SOBRE
+       ========================================================= */
+    .night-glow {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(114, 178, 255, 0.22) 0%, rgba(45, 92, 168, 0.08) 38%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .intro-header {
+      text-align: center;
+      margin-bottom: 34px;
+      position: relative;
+      z-index: 2;
+    }
+    .intro-pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12px;
+      font-weight: 500;
+      color: #dbeeff;
+      margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+    .intro-title {
+      margin: 0;
+      font-family: 'Caveat', cursive;
+      font-size: clamp(46px, 9vw, 66px);
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 6px 26px rgba(145, 200, 255, 0.42);
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(350px, 88vw);
+      height: 230px;
+      cursor: pointer;
+      perspective: 1100px;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 26px 46px rgba(5, 13, 34, 0.56));
+    }
+    .envelope-wrapper:hover {
+      transform: translateY(-6px) scale(1.018);
+    }
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #c6e1fc, #9dc5f0);
+      border-radius: 20px;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      overflow: hidden;
+    }
+    .envelope-glow {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 190px;
+      height: 190px;
+      transform: translate(-50%, -50%) scale(0.4);
+      background: radial-gradient(circle, rgba(210, 236, 255, 0.95) 0%, rgba(120, 185, 255, 0) 70%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.7s ease, transform 0.8s ease;
+    }
+    .envelope-wrapper.open .envelope-glow {
+      opacity: 1;
+      transform: translate(-50%, -66%) scale(1.38);
+    }
+    .envelope-card {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 8%;
+      height: 82%;
+      background: linear-gradient(180deg, #fffdf8, #f7f1e3);
+      border-radius: 14px;
+      border: 1px solid rgba(226, 190, 116, 0.5);
+      box-shadow: 0 8px 22px rgba(18, 33, 64, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: var(--ink);
+      z-index: 2;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .envelope-wrapper.open .envelope-card {
+      transform: translateY(-92px);
+    }
+    .envelope-card-title {
+      font-family: 'Caveat', cursive;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #213455;
+    }
+    .envelope-card-sub {
+      font-size: 12px;
+      color: #617491;
+      margin-top: 4px;
+    }
+
+    .envelope-flap-left, .envelope-flap-right, .envelope-flap-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 20px;
+    }
+    .envelope-flap-left {
+      background: linear-gradient(135deg, #add2f6 0%, #8fbce8 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+    }
+    .envelope-flap-right {
+      background: linear-gradient(225deg, #bad8f8 0%, #96c2ef 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+    .envelope-flap-bottom {
+      background: linear-gradient(0deg, #88b5e6 0%, #c6e0fb 100%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+    }
+    .envelope-flap-top {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #d7e9fc 0%, #a9cff4 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      transform-origin: top center;
+      transition: transform 0.72s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-radius: 20px;
+    }
+    .envelope-wrapper.open .envelope-flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #f7e4bc, #d7aa58 68%, #b38637);
+      border: 2px solid rgba(255, 251, 240, 0.92);
+      box-shadow: 0 7px 18px rgba(15, 30, 58, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fffdf8;
+      z-index: 5;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+    }
+
+    .intro-cue {
+      margin-top: 32px;
+      font-size: 14px;
+      color: rgba(226, 241, 255, 0.9);
+      text-align: center;
+    }
+    .intro-btn {
+      margin-top: 12px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .intro-btn:hover { background: rgba(255, 255, 255, 0.24); transform: translateY(-1px); }
+
+    /* =========================================================
+       PANTALLA 2: FLOR AZUL (PIXEL ART SOLO EN LA FLOR)
+       ========================================================= */
+    .twilight-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 30px;
+      box-shadow: 0 26px 64px rgba(6, 16, 42, 0.42);
+    }
+
+    .flower-card {
+      max-width: 430px;
+      width: 100%;
+      padding: 28px 24px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .flower-frame {
+      position: relative;
+      padding: 14px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 45%, rgba(65, 118, 204, 0.32), rgba(11, 24, 52, 0.78));
+      border: 1px solid rgba(190, 224, 255, 0.24);
+      box-shadow: inset 0 0 28px rgba(120, 185, 255, 0.12);
+    }
+    #flower-canvas {
+      display: block;
+      width: min(240px, 64vw);
+      height: min(240px, 64vw);
+      border-radius: 16px;
+      image-rendering: pixelated;
+    }
+    .flower-sway {
+      animation: flowerSway 4.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    @keyframes flowerSway {
+      0%, 100% { transform: rotate(-1.6deg); }
+      50% { transform: rotate(1.6deg); }
+    }
+    .sparkle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 252, 232, 0.95) 0%, rgba(165, 215, 255, 0) 72%);
+      pointer-events: none;
+      animation: sparkleFloat 3.6s ease-in-out infinite;
+    }
+    @keyframes sparkleFloat {
+      0%, 100% { opacity: 0.22; transform: translateY(0) scale(0.8); }
+      50% { opacity: 0.95; transform: translateY(-7px) scale(1.2); }
+    }
+
+    .flower-msg-box {
+      margin-top: 22px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .flower-msg-box.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .flower-msg {
+      margin: 0;
+      font-family: 'Caveat', cursive;
+      font-size: clamp(25px, 5.6vw, 30px);
+      line-height: 1.25;
+      color: #f2f8ff;
+    }
+    .btn-light {
+      margin-top: 20px;
+      padding: 10px 30px;
+      border: none;
+      border-radius: 999px;
+      background: #dceeff;
+      color: #162b52;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(8, 22, 52, 0.3);
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .btn-light:hover { background: #ffffff; transform: translateY(-1px); }
+
+    /* =========================================================
+       PANTALLA 3: CONECTAR EL USB
+       ========================================================= */
+    .usb-header {
+      text-align: center;
+      max-width: 480px;
+      margin-bottom: 22px;
+    }
+    .usb-header h2 {
+      margin: 0;
+      font-size: clamp(22px, 4.8vw, 26px);
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .usb-header p {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      color: rgba(220, 238, 255, 0.86);
+    }
+
+    .usb-stage {
+      width: 100%;
+      max-width: 580px;
+      min-height: 244px;
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-laptop {
+      width: 176px;
+      padding: 14px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #f8fbff, #dcebff);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 16px 36px rgba(8, 22, 50, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .mini-screen {
+      height: 82px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #213e70, #3a65a6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cfe7ff;
+      box-shadow: inset 0 2px 10px rgba(7, 18, 42, 0.35);
+    }
+    .usb-port {
+      height: 44px;
+      border-radius: 13px;
+      border: 2px dashed rgba(68, 128, 214, 0.55);
+      background: rgba(34, 58, 102, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+    .usb-port.usb-port-glow {
+      border-color: #ffffff;
+      background: rgba(176, 220, 255, 0.45);
+      box-shadow: 0 0 26px rgba(155, 212, 255, 0.95), inset 0 0 12px rgba(255, 255, 255, 0.6);
+    }
+    .usb-slot-hole {
+      width: 34px;
+      height: 14px;
+      border-radius: 4px;
+      background: #1d2d4a;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 4px;
+    }
+    .usb-slot-pin {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #b8dcff;
+    }
+    .usb-port-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #46628e;
+    }
+    .mini-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #6b81a4;
+    }
+    .pc-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #8cc4ff;
+      transition: all 0.3s ease;
+    }
+    .pc-led.on {
+      background: #6ee7b7;
+      box-shadow: 0 0 12px rgba(110, 231, 183, 0.95);
+    }
+
+    .usb-hint {
+      text-align: right;
+      color: rgba(226, 241, 255, 0.85);
+      padding-left: 16px;
+    }
+    .usb-hint p {
+      margin: 0;
+      font-family: 'Caveat', cursive;
+      font-size: 25px;
+    }
+    .usb-hint span {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      opacity: 0.78;
+    }
+
+    #usb-drive {
+      position: fixed;
+      touch-action: none;
+      cursor: grab;
+      z-index: 45;
+      will-change: transform, left, top;
+      transition: filter 0.2s ease;
+    }
+    #usb-drive:active { cursor: grabbing; }
+
+    .usb-loading {
+      margin-top: 22px;
+      width: 100%;
+      max-width: 360px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .usb-loading.visible { opacity: 1; }
+    .usb-loading-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #e4f2ff;
+      margin-bottom: 7px;
+      font-weight: 500;
+    }
+    .usb-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .usb-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b8dcff, #ffffff, #f0d28b);
+      transition: width 0.12s linear;
+    }
+
+    .usb-tap-btn {
+      margin-top: 16px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #dceeff;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .usb-tap-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* =========================================================
+       PANTALLA 4: ESCRITORIO AZUL PASTEL
+       ========================================================= */
+    .desktop-sky {
+      align-items: stretch;
+      justify-content: flex-start;
+      padding: 0;
+      overflow: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(255, 249, 236, 0.78) 0%, transparent 40%),
+        radial-gradient(circle at 86% 16%, rgba(226, 218, 255, 0.72) 0%, transparent 44%),
+        radial-gradient(circle at 72% 84%, rgba(186, 222, 255, 0.86) 0%, transparent 48%),
+        linear-gradient(180deg, #b6d9f9 0%, #d8eaff 48%, #ede8fa 84%, #f7f1f6 100%);
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.76);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(130, 170, 220, 0.16);
+      pointer-events: none;
+      animation: floatCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.84);
+    }
+    .cloud-a { top: 8%; width: 170px; height: 48px; animation-duration: 60s; animation-delay: -10s; }
+    .cloud-a::before { width: 72px; height: 72px; top: -32px; left: 26px; }
+    .cloud-a::after { width: 54px; height: 54px; top: -22px; left: 82px; }
+
+    .cloud-b { top: 28%; width: 220px; height: 56px; animation-duration: 78s; animation-delay: -34s; opacity: 0.68; }
+    .cloud-b::before { width: 88px; height: 88px; top: -36px; left: 36px; }
+    .cloud-b::after { width: 64px; height: 64px; top: -24px; left: 108px; }
+
+    .cloud-c { top: 64%; width: 150px; height: 42px; animation-duration: 66s; animation-delay: -22s; opacity: 0.56; }
+    .cloud-c::before { width: 62px; height: 62px; top: -26px; left: 24px; }
+    .cloud-c::after { width: 46px; height: 46px; top: -18px; left: 74px; }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-24vw); }
+      100% { transform: translateX(118vw); }
+    }
+
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      animation: bokehPulse 6.5s ease-in-out infinite;
+    }
+    @keyframes bokehPulse {
+      0%, 100% { opacity: 0.34; transform: scale(1); }
+      50% { opacity: 0.78; transform: scale(1.12); }
+    }
+
+    /* Iconos del escritorio */
+    .desktop-icons {
+      position: relative;
+      z-index: 10;
+      padding: 22px 24px 86px;
+      display: grid;
+      grid-template-columns: repeat(2, 100px);
+      gap: 10px 6px;
+      width: fit-content;
+      align-content: start;
+    }
+    @media (min-width: 640px) {
+      .desktop-icons {
+        grid-template-columns: 104px;
+        gap: 8px;
+      }
+    }
+
+    .desktop-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 6px;
+      border-radius: 20px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background 0.2s ease, transform 0.2s ease, opacity 0.4s ease;
+      text-align: center;
+    }
+    .desktop-icon:hover {
+      background: rgba(255, 255, 255, 0.52);
+      transform: translateY(-3px);
+    }
+    .desktop-icon.disabled {
+      pointer-events: none;
+      opacity: 0.42;
+      filter: grayscale(0.25);
+    }
+    .icon-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 22px rgba(42, 78, 138, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+    .icon-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #293e60;
+      background: rgba(255, 255, 255, 0.56);
+      padding: 2px 9px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    /* Ventanas flotantes con glassmorphism */
+    .app-window {
+      position: fixed;
+      top: 6vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, 94vw);
+      max-height: calc(100vh - 86px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      color: var(--ink);
+      animation: winPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .app-window.compact {
+      width: min(430px, 92vw);
+      top: 16vh;
+    }
+    @keyframes winPop {
+      from { opacity: 0; transform: translateX(-50%) scale(0.95); }
+      to { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+
+    .app-titlebar {
+      background: rgba(235, 245, 255, 0.9);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(126, 168, 224, 0.22);
+      cursor: move;
+      flex-shrink: 0;
+    }
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #273b5c;
+    }
+    .title-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #63a4f5;
+      flex-shrink: 0;
+    }
+    .title-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-body {
+      padding: 18px;
+      overflow-y: auto;
+      background: rgba(246, 250, 255, 0.8);
+      flex: 1;
+    }
+
+    /* corazon.exe */
+    .heart-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 10px 8px;
+    }
+    .heart-orb {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #e5f2ff, #a9cefa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3a77cc;
+      box-shadow: 0 0 32px rgba(96, 160, 244, 0.45);
+      margin-bottom: 16px;
+      animation: gentleBeat 2.2s ease-in-out infinite;
+    }
+    @keyframes gentleBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.08); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.05); }
+    }
+    .heart-title {
+      margin: 0 0 8px;
+      font-family: 'Caveat', cursive;
+      font-size: 36px;
+      font-weight: 700;
+      color: #203250;
+      line-height: 1.05;
+    }
+    .heart-message {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #465a78;
+      max-width: 340px;
+      white-space: pre-line;
+    }
+    .heart-lock-note {
+      margin-top: 16px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #48648c;
+      background: rgba(212, 232, 255, 0.65);
+      border: 1px solid rgba(155, 198, 248, 0.6);
+    }
+
+    /* Calendario */
+    .cal-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(168, 204, 245, 0.36);
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cal-month-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: #253a5d;
+      text-transform: capitalize;
+      min-width: 142px;
+      text-align: center;
+    }
+    .cal-grid-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(168, 204, 245, 0.36);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .cal-weekdays {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7c92b3;
+      margin-bottom: 8px;
+    }
+    .cal-day-btn {
+      position: relative;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: #364b6e;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+    .cal-day-btn:hover { background: #eef6ff; }
+    .cal-day-btn.has-memory { background: #dfeeff; color: #1d3c6d; }
+    .cal-day-btn.selected {
+      background: linear-gradient(135deg, #5d9ef5, #3d7cd8);
+      color: #ffffff;
+      box-shadow: 0 5px 12px rgba(61, 124, 216, 0.3);
+    }
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #4283df;
+      margin-top: 2px;
+    }
+    .cal-day-btn.selected .cal-dot { background: #f5d88f; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 10px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b81a3;
+      margin: 0;
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: #3a77cc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .memory-list { display: flex; flex-direction: column; gap: 10px; }
+    .memory-card {
+      background: #ffffff;
+      border: 1px solid rgba(168, 204, 245, 0.38);
+      border-radius: 16px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(38, 70, 124, 0.05);
+    }
+    .memory-date {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #3d7cd8;
+      text-transform: capitalize;
+    }
+    .memory-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #213455;
+      margin: 2px 0 0;
+    }
+    .memory-note {
+      font-size: 12.5px;
+      color: #546987;
+      margin: 5px 0 0;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .empty-state {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed rgba(130, 175, 232, 0.65);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: #607494;
+    }
+
+    /* Carta (Papelería cálida) */
+    .letter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .letter-paper {
+      background: repeating-linear-gradient(
+        to bottom,
+        #fffdf8 0px,
+        #fffdf8 31px,
+        rgba(148, 188, 232, 0.24) 32px
+      );
+      border: 1px solid rgba(226, 190, 116, 0.45);
+      border-radius: 20px;
+      padding: 22px 24px 24px;
+      box-shadow: 0 10px 26px rgba(32, 58, 108, 0.08);
+    }
+    .letter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(226, 190, 116, 0.45);
+    }
+    .letter-stamp {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f6e0b3, #d8ab5c);
+      color: #fffdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 4px 10px rgba(179, 134, 55, 0.25);
+      flex-shrink: 0;
+    }
+    .letter-input-date {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #6b7b94;
+      outline: none;
+    }
+    .letter-input-title, .letter-static-title {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: 'Caveat', cursive;
+      font-size: 36px;
+      font-weight: 700;
+      color: #213455;
+      outline: none;
+      margin: 0 0 8px;
+      line-height: 1.1;
+    }
+    .letter-input-body, .letter-static-body {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: 'Caveat', cursive;
+      font-size: 24px;
+      line-height: 32px;
+      color: #2e4366;
+      outline: none;
+      resize: none;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+    .letter-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(226, 190, 116, 0.35);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .letter-input-sign, .letter-static-sign {
+      border: none;
+      background: transparent;
+      font-family: 'Caveat', cursive;
+      font-size: 28px;
+      font-weight: 700;
+      color: #213455;
+      text-align: right;
+      outline: none;
+      min-width: 180px;
+    }
+    .letter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .autosave-badge {
+      font-size: 11.5px;
+      color: #5b789e;
+      font-weight: 600;
+    }
+
+    /* Mixtape */
+    .cassette-card {
+      background: linear-gradient(145deg, #e7f2ff, #d4e6fc);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 22px rgba(42, 78, 138, 0.1);
+    }
+    .cassette-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #fffdf8;
+      border: 1px solid rgba(168, 204, 245, 0.45);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .cassette-cover {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(168, 204, 245, 0.5);
+      background: #e9f3ff;
+      flex-shrink: 0;
+    }
+    .cassette-meta { min-width: 0; flex: 1; }
+    .cassette-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4b78b8;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9db8dc;
+    }
+    .status-dot.playing {
+      background: #48c996;
+      box-shadow: 0 0 8px rgba(72, 201, 150, 0.8);
+    }
+    .cassette-title {
+      margin: 2px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #213455;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cassette-artist {
+      margin: 1px 0 0;
+      font-size: 12.5px;
+      color: #5c7190;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cassette-deck {
+      background: linear-gradient(135deg, #213659, #2f4b7a);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #ffffff;
+    }
+    .reel {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 4px solid #c6e2ff;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .reel::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f0d08a;
+    }
+    .reel::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.5);
+    }
+    .reel.spin {
+      animation: spinReel 2.8s linear infinite;
+    }
+    @keyframes spinReel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .deck-btn {
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+    .deck-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .deck-btn.play {
+      width: 46px;
+      height: 46px;
+      background: #dceeff;
+      color: #1f365c;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .yt-embed-box {
+      margin-top: 12px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #101c33;
+      aspect-ratio: 16 / 9;
+    }
+    .yt-embed-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .yt-fallback-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #4f6789;
+      text-align: center;
+    }
+
+    .track-list { display: flex; flex-direction: column; gap: 8px; }
+    .track-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid rgba(168, 204, 245, 0.34);
+      border-radius: 16px;
+      padding: 9px 11px;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .track-row.active {
+      background: #ecf5ff;
+      border-color: rgba(74, 137, 232, 0.55);
+    }
+    .track-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(168, 204, 245, 0.4);
+      background: #eef6ff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .track-info {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .track-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #213455;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-artist {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      color: #607493;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Modales */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(16, 30, 58, 0.34);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: min(440px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #ffffff;
+      border-radius: 24px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 60px rgba(18, 38, 78, 0.25);
+      color: var(--ink);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: #213455;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4f6484;
+      margin-bottom: 5px;
+    }
+    .field input[type="text"],
+    .field input[type="url"],
+    .field input[type="date"],
+    .field textarea {
+      width: 100%;
+      border: 1px solid rgba(145, 185, 235, 0.55);
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: #213455;
+      background: #f6faff;
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: #4a89e8;
+      background: #ffffff;
+    }
+    .field textarea { resize: vertical; }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .cover-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cover-preview {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid rgba(168, 204, 245, 0.55);
+      background: #eef6ff;
+      flex-shrink: 0;
+    }
+    .file-input {
+      width: 100%;
+      font-size: 11.5px;
+      color: #5b7191;
+      margin-top: 6px;
+    }
+
+    /* Barra inferior glassmorphism */
+    .taskbar {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      height: 52px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 28px rgba(32, 58, 108, 0.14);
+    }
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .taskbar-left::-webkit-scrollbar { display: none; }
+    .taskbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(214, 234, 255, 0.9);
+      color: #213659;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .taskbar-brand:disabled { opacity: 0.45; cursor: not-allowed; }
+    .taskbar-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(155, 196, 244, 0.65);
+      background: rgba(255, 255, 255, 0.85);
+      color: #2a4063;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .taskbar-pill:hover { background: #ffffff; }
+
+    .taskbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(82, 138, 224, 0.45);
+      background: linear-gradient(135deg, rgba(235, 245, 255, 0.95), rgba(210, 230, 255, 0.95));
+      color: #234982;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .export-btn:hover { filter: brightness(1.03); transform: translateY(-1px); }
+    .audio-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(155, 196, 244, 0.5);
+      background: rgba(255, 255, 255, 0.78);
+      color: #36527b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .audio-btn:hover { background: #ffffff; }
+    .clock-box {
+      text-align: right;
+      line-height: 1.15;
+      padding-left: 2px;
+    }
+    .clock-time { font-size: 12px; font-weight: 700; color: #243859; }
+    .clock-date { font-size: 10px; color: #607596; text-transform: capitalize; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 76px;
+      right: 16px;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 11px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(130, 175, 232, 0.5);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      box-shadow: 0 14px 32px rgba(24, 48, 92, 0.2);
+      z-index: 300;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    #toast a { color: #2d6bc4; font-weight: 700; }
+
+    @media (max-width: 560px) {
+      .usb-stage { justify-content: center; padding: 22px 18px; }
+      .usb-hint { display: none; }
+      .clock-date { display: none; }
+      .letter-paper { padding: 18px 16px 20px; }
+      .export-btn span.label-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Cielo nocturno animado -->
+  <canvas id="bg-canvas"></canvas>
+  <div id="night-glow" class="night-glow"></div>
+
+  <!-- Aviso flotante -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================
+       PANTALLA 1: EL SOBRE
+       ========================================================= -->
+  <section id="screen-envelope" class="screen active">
+    <div class="intro-header">
+      <span class="intro-pill">Hice algo chiquito para ti</span>
+      <h1 class="intro-title">Para mi amor</h1>
+    </div>
+
+    <div id="envelope" class="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir sobre">
+      <div class="envelope-back"></div>
+      <div class="envelope-glow"></div>
+      <div class="envelope-card">
+        <div class="envelope-card-title">Para ti</div>
+        <div class="envelope-card-sub">Con todo mi cariño, siempre</div>
+      </div>
+      <div class="envelope-flap-left"></div>
+      <div class="envelope-flap-right"></div>
+      <div class="envelope-flap-bottom"></div>
+      <div class="envelope-flap-top"></div>
+      <div class="wax-seal" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+        </svg>
+      </div>
+    </div>
+
+    <p class="intro-cue">Toca el sobre para abrirlo</p>
+    <button id="btn-open-envelope" class="intro-btn" type="button">Abrir</button>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 2: FLOR AZUL EN PIXEL ART
+       ========================================================= -->
+  <section id="screen-flower" class="screen">
+    <div class="twilight-card flower-card">
+      <div id="flower-frame" class="flower-frame">
+        <div class="sparkle" style="width:16px;height:16px;top:14px;left:16px;"></div>
+        <div class="sparkle" style="width:14px;height:14px;top:24px;right:18px;animation-delay:-1.2s;"></div>
+        <div class="sparkle" style="width:15px;height:15px;bottom:20px;left:22px;animation-delay:-2.1s;"></div>
+        <div class="sparkle" style="width:12px;height:12px;bottom:28px;right:20px;animation-delay:-0.7s;"></div>
+        <canvas id="flower-canvas" width="240" height="240"></canvas>
+      </div>
+      <div id="flower-msg-box" class="flower-msg-box">
+        <p class="flower-msg">Esta flor es para ti, porque todo contigo se siente así de bonito.</p>
+        <button id="btn-to-usb" class="btn-light" type="button">Seguir</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PANTALLA 3: CONECTAR EL USB
+       ========================================================= -->
+  <section id="screen-usb" class="screen">
+    <div class="usb-header">
+      <h2>Conecta la memoria para entrar a nuestro rincón</h2>
+      <p>Arrastra el USB al puerto o tócalo para conectarlo</p>
+    </div>
+
+    <div class="twilight-card usb-stage">
+      <div class="mini-laptop">
+        <div class="mini-screen">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"></path>
+          </svg>
+        </div>
+        <div id="usb-port" class="usb-port">
+          <div class="usb-slot-hole">
+            <span class="usb-slot-pin"></span>
+            <span class="usb-slot-pin"></span>
+          </div>
+          <span class="usb-port-label">Puerto USB</span>
+        </div>
+        <div class="mini-footer">
+          <span id="pc-led" class="pc-led"></span>
+          <span>Súper Azul</span>
+        </div>
+      </div>
+
+      <div class="usb-hint">
+        <p>← acércalo aquí</p>
+        <span>se conecta solito al soltarlo</span>
+      </div>
+    </div>
+
+    <div id="usb-loading" class="usb-loading">
+      <div class="usb-loading-top">
+        <span>Conectando recuerdos...</span>
+        <span id="usb-loading-pct">0%</span>
+      </div>
+      <div class="usb-bar-track">
+        <div id="usb-bar-fill" class="usb-bar-fill"></div>
+      </div>
+    </div>
+
+    <button id="btn-snap-usb" class="usb-tap-btn" type="button">Conectar con un toque</button>
+  </section>
+
+  <!-- USB Arrastrable -->
+  <div id="usb-drive" class="hidden" aria-label="Memoria USB">
+    <svg width="132" height="60" viewBox="0 0 132 60" style="filter:drop-shadow(0 14px 22px rgba(8,22,52,0.42));">
+      <defs>
+        <linearGradient id="usbCap" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#edf5ff"></stop>
+          <stop offset="100%" stop-color="#b9d6f7"></stop>
+        </linearGradient>
+        <linearGradient id="usbBody" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#6da4ed"></stop>
+          <stop offset="100%" stop-color="#3c73c7"></stop>
+        </linearGradient>
+      </defs>
+      <rect x="4" y="15" width="32" height="30" rx="6" fill="url(#usbCap)" stroke="#ffffff" stroke-width="1.5"></rect>
+      <rect x="12" y="21" width="7" height="6" rx="1.5" fill="#466899" opacity="0.65"></rect>
+      <rect x="12" y="33" width="7" height="6" rx="1.5" fill="#466899" opacity="0.65"></rect>
+      <rect x="32" y="6" width="94" height="48" rx="18" fill="url(#usbBody)" stroke="#edf5ff" stroke-width="2"></rect>
+      <path d="M77 37l-1.2-1.1C71.3 31.8 68.5 29.2 68.5 26.1c0-2.4 1.9-4.3 4.3-4.3 1.4 0 2.7.6 3.5 1.7l.7.8.7-.8c.8-1.1 2.1-1.7 3.5-1.7 2.4 0 4.3 1.9 4.3 4.3 0 3.1-2.8 5.7-7.3 9.8L77 37z" fill="#fffdf8"></path>
+      <circle cx="106" cy="30" r="4.5" fill="#f3d492"></circle>
+    </svg>
+  </div>
+
+  <!-- =========================================================
+       PANTALLA 4: ESCRITORIO AZUL PASTEL
+       ========================================================= -->
+  <section id="screen-desktop" class="screen desktop-sky">
+    <div class="cloud cloud-a"></div>
+    <div class="cloud cloud-b"></div>
+    <div class="cloud cloud-c"></div>
+
+    <div class="bokeh" style="width:140px;height:140px;top:14%;right:12%;"></div>
+    <div class="bokeh" style="width:96px;height:96px;bottom:20%;left:28%;animation-delay:-2s;"></div>
+    <div class="bokeh" style="width:118px;height:118px;top:48%;right:24%;animation-delay:-4s;"></div>
+
+    <!-- Iconos del escritorio -->
+    <div id="desktop-icons" class="desktop-icons">
+      <button type="button" class="desktop-icon disabled" data-app="calendar" onclick="openApp('calendar')">
+        <div class="icon-badge" style="background:linear-gradient(135deg,#eef6ff,#c5dffc);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3a74c4" stroke-width="1.8">
+            <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+            <path stroke-linecap="round" d="M8 3v4M16 3v4M3 10h18"></path>
+            <circle cx="12" cy="15.5" r="2" fill="#3a74c4" stroke="none"></circle>
+          </svg>
+        </div>
+        <span class="icon-label">Calendario</span>
+      </button>
+
+      <button type="button" class="desktop-icon disabled" data-app="mixtape" onclick="openApp('mixtape')">
+        <div class="icon-badge" style="background:linear-gradient(135deg,#f2eeff,#d8cffc);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6957b5" stroke-width="1.8">
+            <rect x="2.5" y="5.5" width="19" height="13" rx="3"></rect>
+            <circle cx="8.5" cy="12" r="2.2"></circle>
+            <circle cx="15.5" cy="12" r="2.2"></circle>
+            <path stroke-linecap="round" d="M10.7 12h2.6"></path>
+          </svg>
+        </div>
+        <span class="icon-label">Mixtape</span>
+      </button>
+
+      <button type="button" class="desktop-icon disabled" data-app="letter" onclick="openApp('letter')">
+        <div class="icon-badge" style="background:linear-gradient(135deg,#fffdf8,#f7e8ca);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c8943d" stroke-width="1.8">
+            <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7l8 6 8-6"></path>
+          </svg>
+        </div>
+        <span class="icon-label">Carta</span>
+      </button>
+
+      <button type="button" class="desktop-icon disabled" data-app="scrapbook" onclick="openScrapbook()">
+        <div class="icon-badge" style="background:linear-gradient(135deg,#e7f4ff,#bddbfa);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3672bc" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 016.5 3H19a1 1 0 011 1v15.5a1 1 0 01-1 1H6.5A2.5 2.5 0 004 22V5.5z"></path>
+            <path stroke-linecap="round" d="M8.5 8h7M8.5 12h5"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 3v5l2-1.2L19 8V3" fill="rgba(54,114,188,0.2)"></path>
+          </svg>
+        </div>
+        <span class="icon-label">Scrapbook</span>
+      </button>
+
+      <button type="button" class="desktop-icon disabled" data-app="corazon" onclick="openApp('corazon')">
+        <div class="icon-badge" style="background:linear-gradient(135deg,#edf5ff,#bdd8fb);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#4683d6">
+            <path d="M12 20.5l-1.35-1.23C5.8 14.88 2.6 12 2.6 8.45 2.6 5.55 4.88 3.3 7.75 3.3c1.62 0 3.18.76 4.25 1.96 1.07-1.2 2.63-1.96 4.25-1.96 2.87 0 5.15 2.25 5.15 5.15 0 3.55-3.2 6.43-8.05 10.82L12 20.5z"></path>
+          </svg>
+        </div>
+        <span class="icon-label">corazon.exe</span>
+      </button>
+    </div>
+
+    <!-- Contenedor dinámico de ventanas -->
+    <div id="windows-layer">
+      <!-- Ventana: corazon.exe -->
+      <div id="win-corazon" class="app-window compact hidden" style="z-index:60;">
+        <div class="app-titlebar">
+          <div class="app-title"><span class="title-dot"></span><span>corazon.exe</span></div>
+          <div class="title-actions">
+            <button id="btn-close-corazon" type="button" class="btn-ghost btn-sm" disabled="" onclick="closeApp('corazon')">Cerrar (5s)</button>
+          </div>
+        </div>
+        <div class="app-body">
+          <div id="corazon-content"></div>
+        </div>
+      </div>
+
+      <!-- Ventana: Calendario -->
+      <div id="win-calendar" class="app-window hidden" style="z-index:44;">
+        <div class="app-titlebar">
+          <div class="app-title"><span class="title-dot"></span><span>Calendario — Nuestra Historia</span></div>
+          <div class="title-actions">
+            <button type="button" class="btn-ghost btn-sm" onclick="closeApp('calendar')">✕</button>
+          </div>
+        </div>
+        <div class="app-body soft-scroll">
+          <div class="cal-topbar">
+            <div class="cal-nav">
+              <button type="button" class="btn-icon" onclick="changeMonth(-1)" aria-label="Mes anterior">‹</button>
+              <span id="cal-month-label" class="cal-month-label"></span>
+              <button type="button" class="btn-icon" onclick="changeMonth(1)" aria-label="Mes siguiente">›</button>
+            </div>
+            <button id="btn-add-memory" type="button" class="btn-primary btn-sm edit-only" onclick="openMemoryModal()">+ Agregar fecha</button>
+          </div>
+
+          <div class="cal-grid-card">
+            <div class="cal-weekdays">
+              <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+            </div>
+            <div id="cal-days" class="cal-days"></div>
+          </div>
+
+          <div class="section-head">
+            <h4 class="section-label">Recuerdos y fechas</h4>
+            <button id="btn-show-all-memories" type="button" class="link-btn hidden" onclick="clearMemoryFilter()">Ver todos</button>
+          </div>
+          <div id="memory-list" class="memory-list"></div>
+        </div>
+      </div>
+
+      <!-- Ventana: Carta -->
+      <div id="win-letter" class="app-window hidden" style="z-index:46;">
+        <div class="app-titlebar">
+          <div class="app-title"><span class="title-dot" style="background:#deb25f;"></span><span>Carta</span></div>
+          <div class="title-actions">
+            <button id="btn-new-letter" type="button" class="btn-primary btn-sm edit-only" onclick="addNewLetter()">+ Nueva carta</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="closeApp('letter')">✕</button>
+          </div>
+        </div>
+        <div class="app-body soft-scroll">
+          <div id="letter-tabs" class="letter-tabs"></div>
+          <div id="letter-view"></div>
+        </div>
+      </div>
+
+      <!-- Ventana: Mixtape -->
+      <div id="win-mixtape" class="app-window hidden" style="z-index:45;">
+        <div class="app-titlebar">
+          <div class="app-title"><span class="title-dot" style="background:#8a7ae0;"></span><span>Mixtape</span></div>
+          <div class="title-actions">
+            <button id="btn-add-track" type="button" class="btn-primary btn-sm edit-only" onclick="openTrackModal()">+ Agregar canción</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="closeApp('mixtape')">✕</button>
+          </div>
+        </div>
+        <div class="app-body soft-scroll">
+          <div class="cassette-card">
+            <div class="cassette-top">
+              <img id="cassette-cover" class="cassette-cover" src="" alt="Portada">
+              <div class="cassette-meta">
+                <div class="cassette-status">
+                  <span id="cassette-dot" class="status-dot"></span>
+                  <span id="cassette-status-text">En pausa</span>
+                </div>
+                <p id="cassette-title" class="cassette-title">Elige una canción</p>
+                <p id="cassette-artist" class="cassette-artist">Tu mixtape especial</p>
+              </div>
+            </div>
+
+            <div class="cassette-deck">
+              <div id="reel-left" class="reel"></div>
+              <div class="deck-controls">
+                <button type="button" class="deck-btn" onclick="prevTrack()" aria-label="Anterior">‹</button>
+                <button type="button" id="btn-deck-play" class="deck-btn play" onclick="togglePlayCurrent()" aria-label="Reproducir o pausar">▶</button>
+                <button type="button" class="deck-btn" onclick="nextTrack()" aria-label="Siguiente">›</button>
+              </div>
+              <div id="reel-right" class="reel"></div>
+            </div>
+
+            <div id="yt-embed-box" class="yt-embed-box hidden"></div>
+            <div id="yt-fallback-note" class="yt-fallback-note hidden"></div>
+          </div>
+
+          <div class="section-head">
+            <h4 class="section-label">Lista de canciones</h4>
+          </div>
+          <div id="track-list" class="track-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra inferior flotante -->
+    <div class="taskbar">
+      <div class="taskbar-left">
+        <button id="btn-start" type="button" class="taskbar-brand" disabled="" onclick="openApp('corazon')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#4683d6">
+            <path d="M12 20.5l-1.35-1.23C5.8 14.88 2.6 12 2.6 8.45 2.6 5.55 4.88 3.3 7.75 3.3c1.62 0 3.18.76 4.25 1.96 1.07-1.2 2.63-1.96 4.25-1.96 2.87 0 5.15 2.25 5.15 5.15 0 3.55-3.2 6.43-8.05 10.82L12 20.5z"></path>
+          </svg>
+          <span>Súper Azul</span>
+        </button>
+        <div id="taskbar-pills" style="display:flex;align-items:center;gap:6px;"></div>
+      </div>
+
+      <div class="taskbar-right">
+        <button id="btn-export-html" type="button" class="export-btn edit-only" onclick="openExportModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"></path>
+          </svg>
+          <span class="label-text">Guardar HTML</span>
+        </button>
+
+        <button type="button" class="audio-btn" title="Sonido" onclick="toggleMute()">
+          <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
+          </svg>
+        </button>
+
+        <div class="clock-box">
+          <div id="clock-time" class="clock-time"></div>
+          <div id="clock-date" class="clock-date"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Capa para modales dinámicos (solo se crean en modo edición) -->
+  <div id="modal-root"></div>
+
+  <script>
+    // =========================================================================
+    // 🔗 CONFIGURACIÓN DEL SCRAPBOOK
+    // Pega aquí tu enlace del Scrapbook (ej. "https://tu-pagina.com" o "./scrapbook.html")
+    // =========================================================================
+    const SCRAPBOOK_REDIRECT_URL = "./mi_scrapbook.html";
+
+    // No modifiques esta línea manualmente: el exportador la reemplaza al generar el HTML final.
+    /*__EXPORT_CONFIG_START__*/const APP_CONFIG = {"readOnly":true,"data":{"letters":[{"id":1,"date":"20 de diciembre de 2026","title":"Para ti, tonta","body":"Mi amor, quería hacerte este pequeño detallito porque, sinceramente, no sabía qué más podía darte o qué podía hacer para sorprenderte. Estuve pensando en distintas cosas y al final se me ocurrió crear esto para ti. Quizás no sea el regalo más grande ni algo que puedas tener entre tus manos, pero quería darte algo diferente, algo que no simplemente pudiera comprar en cualquier lugar, sino algo que pudiera hacer yo mismo y que tuviera un poquito de mí.\nLe dediqué tiempo porque quería que fuera especial para ti, que cada cosita que encontraras ahí te recordara lo mucho que te amo y lo importante que eres para mí. No sé si me salió como esperaba JAJAJA, pero de verdad lo hice con muchísimo cariño.\nA veces siento que las palabras no me alcanzan para explicarte todo lo que siento por ti, y aunque este pequeño sistema tampoco pueda hacerlo por completo, espero que te saque una sonrisa y que, cuando lo veas, sepas que detrás de cada detalle hay alguien que te quiere muchísimo.\nTe amo, Bri. Gracias por ser parte de mi vida y por permitirme crear tantos recuerdos bonitos contigo. Espero que este sea uno de muchísimos detallitos que todavía tengo ganas de hacerte. ","sign":"Con mucho cariño.- Fran"},{"id":2,"date":"cosas down","title":"super razones omg por las que te quiero","body":"1. Porque eres tú, simplemente tú\n\nPorque no necesito que hagas algo extraordinario para encontrar algo bonito en ti. Me encanta tu manera de ser, tus ocurrencias, tus pequeñas cosas y hasta esas tonterías que hacemos juntos. Me gusta poder conocerte cada día un poquito más y descubrir nuevas razones para querer estar contigo. No me enamoré de una idea de cómo quería que fueras, me enamoré de ti, de la persona que eres.\n\n2. Porque haces especiales hasta los momentos más sencillos.\n\nPorque puedo estar haciendo cualquier cosa, pero si se trata de compartir un ratito contigo, de hablar, verte o simplemente pasar tiempo a tu lado, ya tiene algo diferente. Me encanta que existan momentos que quizás parecen insignificantes, pero que termino recordando con muchísimo cariño solo porque estuviste ahí. Y creo que eso es algo precioso: que una persona pueda hacer tan bonito hasta un día cualquiera.\n\n3. Porque me haces querer demostrarte cuánto te amo\n.\nPorque contigo siempre estoy pensando en algún detallito, alguna sorpresa, alguna carta o cualquier cosa que pueda sacarte una sonrisa. Me encanta tener la oportunidad de hacerte sentir querida, de regalarte cositas y de buscar maneras de demostrarte lo importante que eres para mí. Incluso cuando no se me ocurre absolutamente nada, termino intentando crear algo desde cero JAJAJA. Y es que me nace, porque cuando alguien significa tanto para ti, hasta los pequeños esfuerzos se sienten como una oportunidad de demostrarlo.\n\n4. Porque contigo encontré una historia que jamás imaginé vivir.\n\nPorque, sinceramente, nunca pensé que terminaríamos aquí. Entre tantas circunstancias, dudas y cosas que parecían complicarlo todo, terminamos encontrando una manera de estar juntos. Y mira dónde estamos ahora. Me parece increíble pensar en cómo empezamos, en aquellas primeras conversaciones y en lo inesperado que fue todo. Me encanta que seas tú la persona con la que estoy viviendo esta historia y que, de alguna manera, hayamos terminado coincidiendo.\n\n5. Porque quiero seguir eligiéndote y conociéndote.\n\nPorque no solamente me gusta la Briana de hoy, también me emociona pensar en todas las versiones de ti que todavía me faltan conocer. Quiero verte cumplir tus metas, acompañarte en tus logros, compartir tus alegrías y crear muchísimos recuerdos más contigo. Quiero que tengamos tantas historias que algún día podamos mirar atrás y recordar con una sonrisa. No quiero quedarme únicamente con lo bonito que ya vivimos, quiero seguir construyendo cosas contigo.\nY si me preguntas por una sexta o mas razones, sería porque eres tú quien me hace querer escribir todas estas razones. Te amo muchísimo, Bri. ","sign":"existe mas pero ujum"},{"id":1797815648657,"date":"esto es largo eh?","title":"nuestra super historia down","body":"De todas las casualidades de la vida, qué bonito que una de ellas haya sido encontrarte.\nSi alguna vez me hubieran dicho que una persona podría llegar a convertirse en alguien tan especial para mí en tan poco tiempo, probablemente no lo habría creído. Mucho menos habría imaginado que esa persona terminaría siendo tú, ya que mira, eramos de lugares completamente diferentes y ahora? Es lindo verte a cada momento.\nNuestra historia no empezó de la manera más sencilla. Hubo circunstancias, dudas, cosas que podían complicarlo todo y situaciones que quizás hicieron que acercarnos no fuera tan fácil como habría querido, tan solo de recordar que yo siempre crei que danny seria tu persona insuperable y que, tal vez, por todo lo que habia tenido con Zaira, era imposible pensar que podriamos estar juntosm es que, nunca crei que podriamos intentarlo. Recuerdo aun como un tonto la primera vez que hablamos por fotos de esas cosas, era tan raro y lindo hjafuidhsifsd, con eso no sabia que pensar pues si. Había muchas cosas que pensar, muchas razones para tener cuidado y, aun así, de alguna manera, terminamos encontrando nuestro propio camino, con problemas de por medio, pero para estar juntos.\nAl principio quizás ninguno de los dos imaginaba hasta dónde podía llegar todo esto. Éramos dos personas que estaban comenzando a conocerse de una manera diferente, descubriendo poco a poco cómo era el otro, compartiendo momentos y dejando que algo que parecía pequeño fuera adquiriendo cada vez más importancia. Y es que hay personas que llegan a tu vida sin hacer demasiado ruido, pero que, sin darte cuenta, comienzan a ocupar un lugar enorme en ella. Tú fuiste una de esas personas para mí, inesperada, pero lo fuiste.\nPoco a poco empezaste a convertirte en alguien a quien quería contarle mis cosas, alguien con quien quería compartir mis días, mis pensamientos, mis tonterías y hasta esos momentos en los que no tenía absolutamente nada interesante que decir. Comencé a encontrar felicidad en cosas tan sencillas como hablar contigo, verte, pasar un ratito a tu lado o simplemente saber que estabas ahí.\nNo voy a decir que todo ha sido perfecto, porque ninguna historia real lo es. Hemos tenido momentos bonitos, momentos complicados, diferencias y situaciones en las que quizás no supimos muy bien cómo entendernos. Incluso tuvimos momentos tontos, demasiado. Pero si hay algo que quiero que sepas es que, incluso en medio de todo eso, nunca he dejado de valorar lo especial que eres para mí.\nMe encanta poder tener recuerdos contigo. Me encanta recordar esos pequeños momentos que quizás para otras personas no significarían demasiado, pero que para mí tienen un valor enorme simplemente porque los compartí contigo.\nRecuerdo lo bonito que fue poder darte tantos detalles que, quizás no era todo lo que quería regalarte, porque también tenía ganas de darte muchas otras cositas, pero me hacía ilusión verte recibir algo que había elegido pensando en ti. Y creo que eso resume bastante bien cómo soy cuando se trata de ti. Siempre estoy pensando en alguna manera de hacerte feliz, sorprenderte o sacarte una sonrisa.\nTambién me gusta pensar en todos esos detalles que hemos tenido el uno con el otro, en las cosas que nos hemos dado y en los recuerdos que hemos comenzado a guardar. Aun recuerdo esas 100 razones para amarte que me regalaste. No sabes lo bonito que fue recibir algo así de ti y tener un pedacito de lo que piensas y sientes guardado conmigo, mas aun poder mostrarlo a los demas y, que vean lo mucho no solo que yo te amaba, si no, que vean que genuinamente eras alguien super wow.\nY si algo tengo claro es que quiero seguir acumulando recuerdos de esa manera. Quiero que tengamos muchísimas historias que contar, fotografías que mirar después de años, bromas que solamente nosotros entendamos y momentos que algún día recordemos diciendo: \"¿Te acuerdas cuando...?\".\nQuiero conocer muchísimas más versiones de ti. Quiero acompañarte mientras creces, mientras cumples tus metas, mientras descubres cosas nuevas y mientras vas convirtiéndote en la persona que quieres ser. Quiero estar presente en esos días increíbles y también en los días normales, porque no necesito que cada momento sea extraordinario para disfrutar de tenerte en mi vida.\nBri, hay algo que quizás no te digo lo suficiente, me haces muy feliz. Me encanta esa capacidad que tienes de hacerme sonreír, de volver especial un momento cualquiera y de hacer que tenga ganas de compartir contigo tantas cosas.\nA veces quisiera encontrar una manera de demostrarte todo lo que siento sin tener que recurrir siempre a las palabras. Por eso me gusta hacerte detalles, escribirte cosas, pensar en regalos y buscar maneras diferentes de recordarte cuánto te quiero. No porque necesite una fecha especial para hacerlo, sino porque simplemente me nace.\nY justamente por eso existe este pequeño espacio. Quizás no sabía qué regalo hacerte, quizás no encontraba algo que realmente pudiera representar lo que quería darte, así que decidí crear algo desde cero. Algo que tuviera un poquito de mi tiempo, de mi creatividad y, sobre todo, de todo el cariño que siento por ti. (se que tarde, pero algo es algo nom?)\nNo es solamente un sistema virtual. Es una pequeña forma de guardar nuestra historia, de recordar lo que hemos vivido y de dejar un espacio para todo lo que todavía nos falta vivir.\nPorque, si algo deseo, es que esto no se quede solamente en las páginas que estás viendo ahora. Quiero que nuestra historia siga creciendo, que podamos agregar nuevos recuerdos, nuevas fotografías, nuevas fechas y nuevas razones para sonreír.\nNo sé qué nos espera exactamente en el futuro. No tengo una manera de saber cómo serán todos nuestros días ni qué situaciones tendremos que enfrentar. Pero sí sé algo, hoy estoy muy feliz de tenerte conmigo, de haberte conocido y de poder llamarte mi novia.\nGracias por llegar a mi vida, por cada momento que hemos compartido, por tus detalles, por tus palabras y por todas esas pequeñas cosas que quizás haces sin darte cuenta, pero que significan muchísimo para mí.\nSi pudiera volver al principio y encontrarme con ese down que todavía no sabía todo lo que iba a significar alguien como vos en su vida, creo que le diría que tenga paciencia, que disfrute cada momento y que valore muchísimo a esa persona que está por conocer.\nPorque qué bonito ha sido encontrarte.\nY qué bonito es poder decir que, entre tantas personas, tantas posibilidades y tantos caminos diferentes, coincidimos nosotros.\nTe amo, Briana. Y aunque podría escribir muchísimas páginas más intentando explicarte cuánto, prefiero seguir demostrándotelo con cada detalle, cada recuerdo y cada momento que todavía nos queda por compartir.\nEsta es nuestra historia hasta ahora, mi amor. No quiero que sea la última página, sino apenas el comienzo de un libro que todavía tiene muchísimo por contar.\nilovyuu, disfruta estoom","sign":"ily"}],"memories":[{"id":1,"date":"2026-12-20","title":"El día que abriste esto","note":"Guardé este rincón para que siempre tengas un lugar bonito al que volver.Y bueno, en un futuro agregar cosas no?"},{"id":2,"date":"2026-10-17","title":"Cuando empezamos a estar juntos","note":"Recuerdo aun como fue esta super fecha, cuando ninguno  d elos dos sabia que pasaba y buenom, nacio todo omg"},{"id":1797816555804,"date":"2026-11-03","title":"Cuando todo se hizo super publico jfdiushfsd","note":"Recuerdo cuando aun, por mi cagada de no ponerlo en cf murio tod odjsahdis, fueron unos dias tan raros los siguientes y mas por todos los que se enteraron, muy ns"},{"id":1797816624686,"date":"2026-10-25","title":"La primera cosa que me hizo super wow","note":"recuerdo leer esa super mamada del chofer, jajaja, senti tan bonito ese dia q mori, al 300x"},{"id":1797816752846,"date":"2026-11-01","title":"tu primer testamento","note":"aun recuerdo CON TODO MI CORAZON esa vez, me quede como omg, estaba muriendo de amor"},{"id":1797816790083,"date":"2026-11-17","title":"Nuestro primer mes juntooos","note":"aun recuerdo batallar para saber que dartem, mis 30 intentos de detalle que nunca te di y tu snoopy todo gordo, que lindo era np?jfdshfdsiuh"},{"id":1797816840194,"date":"2026-12-05","title":"Nuestra super salidaa","note":"OSea, si salimos antes pero recuerdo que esta fue por tu super cumple y creo uqe eso lo hace especial, mas porque tipo, me esforce lo mas q pude en tus super regalos hisdhfsdui"},{"id":1797816907179,"date":"2026-12-12","title":"Salida al desfile down","note":"hifudshf, cuando caminamos como670000 km y fue lindo estar ahii, ademas de que pues, fue un dia lindo contigoom"},{"id":1797816934922,"date":"2026-12-17","title":"DOS MESES JUNTOS YESSS","note":"que mas digo, nada mas me hacesmas feliz cada dia y pues super wow todo jaiudhfiusd"},{"id":1797816967288,"date":"2026-12-19","title":"otra super salida","note":"AUNQUE en una parte la salida se torno algo, bad,lo de despues ya sabes y fue ssuper omg, ademas dentro de todo lo demas fue un dia lindom"},{"id":1797817088545,"date":"2026-12-03","title":"NUESTRA SUPER PRIMERA PELEA","note":"te pasaste, nada mas eso"}],"tracks":[{"id":1,"title":"thiss, ily","artist":"Bocanada de Amor - Tomas Metrikf","yt":"https://www.youtube.com/watch?v=JZj4y3-OlH4&list=RDJZj4y3-OlH4&start_radio=1","cover":"data:image/jpeg;base64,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"},{"id":2,"title":"omg","artist":"Jósean Log - Beso","yt":"https://www.youtube.com/watch?v=ntdwWKaGaPQ&list=RDEMEepk8HuEJm2vg23RXGnciw&start_radio=1&rv=pCPYb7KPoUc","cover":"data:image/jpeg;base64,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"},{"id":1797816223500,"title":"m hace acuerdo a vos ok?","artist":"Te Quiero Amor - Pedro Conga,","yt":"https://www.youtube.com/watch?v=uldNvtORwN8&list=RDuldNvtORwN8&start_radio=1","cover":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCAAhACgDASIAAhEBAxEB/8QAHAAAAgICAwAAAAAAAAAAAAAAAAUGBwEEAgMI/8QAMhAAAQMDAgMFBwQDAAAAAAAAAQIDBAAFEQYhEhMxByJBUXEUNEJhkaGxMjU2wVJzgf/EABgBAAMBAQAAAAAAAAAAAAAAAAIEBQMB/8QAIxEAAgIABQQDAAAAAAAAAAAAAAECAxESEyExMjNBUQQigf/aAAwDAQACEQMRAD8Am8+C/dX5ip04uxHkYMVWdsjw3+dbOjYWj4zSYNskQ33mQEcsKyRjbYHr670u1/Pg6U0tybZHSZspQisBO/LKvEfMAfXFU3Yoz4eLCwpC2FDhV0IB3H2IpTSUuot3/KaWWGx6fdgwpB4FRWlpHgWwRWoza4EBqdJitNs84J7qThKsbZx4eVY0hzpVgbZnOqeUAOFwnvgeRPjUa7Rp8i1WeUYzrRkugoXHAChw/wCRB6jG30o9NYCDvk/q3scU3kwbkWrjAVA5x5TQafCm3yvbBAxuMZOR40VCLI5Hu+prM1DeceC3A88ZCiv2YjI5YPqM7/KiuVxSiEpRXJr9pSXpGpIgKC5HiAONtgHHETn8AUvgXBcnjdkITHaZRxFa1EJTsB1OwGE1JNbagtunlqe5D06cUYEZBBIOB+o/CPvVEX29ag1PODDjDrbalANxGUEJHlt1J9a2ymltiaacN/ZfWm+2C2F1dvgcbvITlb5Hd8u6Op9a7Lnc3b7qWSG3mHW3muA4HEpXdz59Nh9N/Cor2XdkkuG77ffkmLxjCWfjxkdfLp61Ybmj7hDmOCyJt8WKlXEgOpWtxe2+T88n7UEsVLbg5VX75E+gLKNNupQ84l6Q64hSnD3eDcd0Z39TRT62aSuMaY5JubzLjWQpptnPd67EkDPWisXZgHo4lF3f9yf/ANi/yak+jf5BB/7+DRRVOfgYp7kiwnvfz6D+qcQfeT6f1RRU6fSUK+3+Dd74KKKKlz5F/B//2Q=="},{"id":1797816300225,"title":"foru","artist":"usowsky & Ralphie Choo - BBYROMEO","yt":"https://www.youtube.com/watch?v=E5WJ5p3Fu_s","cover":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAcFBQYFBAcGBgYIBwcICxILCwoKCxYPEA0SGhYbGhkWGRgcICgiHB4mHhgZIzAkJiorLS4tGyIyNTEsNSgsLSz/2wBDAQcICAsJCxULCxUsHRkdLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCz/wAARCAAoACYDASIAAhEBAxEB/8QAGQABAQEBAQEAAAAAAAAAAAAABwAIBAUG/8QALxAAAQMDAwIEBQQDAAAAAAAAAQIDBAAFEQYSMQchCBNRYSJBcZGhFTJCUoHR8P/EABoBAAIDAQEAAAAAAAAAAAAAAAQGAwUHAgj/xAAoEQABAwMDAwMFAAAAAAAAAAABAAIDBAUREiExBiJBUWHRE3GBweH/2gAMAwEAAhEDEQA/AG6quedPiWyC7NnSG40ZlO5x1xW1KR7mjyR190IxLDAnSHk5wXW46igffB/FefKagqaoEwRl2PQKzLg3kpKJCQSTgDk0Ra28QFmsDz8CyM/q01o7S5nDCVfPvyrHt296+R6k9fGbzZnbPpduQyh8FD8p0BKig8hA5GfU0GpSpawlIKlKOAB3JNPVj6UDm/WuDfs35+ENJN4atvaK1ZD1ppWJeIpSkupw60DktOD9yT/3BFVFfhrizokO/okwnmG/NaAW4kp+IBWU4Pp2+9VKF4omUlbJDEe0Hb87oiN2poJXF4l77ObetNjbWpuE62qQ5jhxW7AB+mOPegCtQeI6HbHdCRZUpYRPZkgRfVWR8afpgA/4FD/SXp5B6hXi4RJ05+IiKwHE+SASolWO+fkK0np+shp7QJnjS1uc7c78+6ElaS/CP69vRrMeRrmxsy1pRHXOZDhVxt3jNNGoejdi6e6IvGoA6/dp0ZoBgSEDy21KUE7tg5I3Z7nHbigFgOKlthvPmFY245zmrqlr4bnC91Oe3jPvj+qMtLDut9gADsOaq57el1FtjIfOXktJCyf7YGfzVWDP2cQVYoS616A1VqrV9vkRN0q1bQ0hLaCoxjyoqSOc+vsAcYrzOjmm9W6E1S9IuWlZ64s5ryC42UZbO8EKIKuKqqdaa6yvtwpXNBbjHB/R5Q5YNWpL/UeJcbjoK5261W5U+VNaLCUBaUhOf5HcR2H+qzvpjppdoHVmx2iXESp2OpqbLBVlCUJVuIyPYAe5qqqKyXGWCllhYBjS4+c5wB6rqVoLgVrAVVVUnFTr/9k="}],"heartMessage":{"title":"Hola, down","body":"Gracias por hacer que hasta los días más tranquilos se sientan bonitos. Me encanta compartir las cosas pequeñas contigo, así que armé este rinconcito azul solo para nosotros."},"scrapbookUrl":""}};/*__EXPORT_CONFIG_END__*/
+
+    // =========================================================================
+    // 1. CAPTURA DEL HTML PRÍSTINO ANTES DE MUTAR EL DOM
+    // =========================================================================
+    const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const IS_READ_ONLY = Boolean(APP_CONFIG && APP_CONFIG.readOnly === true);
+
+    if (IS_READ_ONLY) {
+      document.documentElement.classList.add("readonly-mode");
+    }
+
+    const STORAGE_KEY = "super_azul_state_v3";
+    const DEFAULT_COVER_SVG =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dbeeff"/><stop offset="100%" stop-color="#a8cdf7"/></linearGradient></defs>
+          <rect width="120" height="120" rx="22" fill="url(#g)"/>
+          <circle cx="60" cy="60" r="24" fill="#ffffff" fill-opacity="0.72"/>
+          <path d="M56 48v20.5a6 6 0 11-2-4.5V51l14-3v16.5a6 6 0 11-2-4.5V46l-10 2z" fill="#3b77cb"/>
+        </svg>`
+      );
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function createDefaultData() {
+      return {
+        scrapbookUrl: SCRAPBOOK_REDIRECT_URL || "",
+        heartMessage: {
+          title: "Hola, mi amor",
+          body: "Gracias por hacer que hasta los días más tranquilos se sientan bonitos. Me encanta compartir las cosas pequeñas contigo, así que armé este rinconcito azul solo para nosotros."
+        },
+        memories: [
+          {
+            id: 1,
+            date: todayISO(),
+            title: "El día que abriste esto",
+            note: "Guardé este rincón para que siempre tengas un lugar bonito al que volver."
+          },
+          {
+            id: 2,
+            date: "2026-05-14",
+            title: "Una fecha para recordar",
+            note: "Puedes editar este recuerdo o tocar '+ Agregar fecha' arriba a la derecha."
+          }
+        ],
+        letters: [
+          {
+            id: 1,
+            date: formatSpanishDate(todayISO()),
+            title: "Para ti, siempre",
+            body: "No siempre sé cómo decir en voz alta todo lo que siento, así que preferí dejarlo escrito aquí.\n\nGracias por tu calma, por tus risas y por convertir días normales en momentos que siempre quiero recordar.\n\nCada vez que te apetezca, puedes volver a leer esta carta.",
+            sign: "Con mucho cariño"
+          },
+          {
+            id: 2,
+            date: "Un día cualquiera",
+            title: "Cosas pequeñas",
+            body: "Me encanta cuando me cuentas cómo te fue en el día, aunque haya sido largo.\n\nAl final, las cosas pequeñas contigo son mis favoritas.",
+            sign: "Siempre contigo"
+          }
+        ],
+        tracks: [
+          {
+            id: 1,
+            title: "Nuestra canción",
+            artist: "Edita y pega un enlace de YouTube",
+            yt: "",
+            cover: ""
+          },
+          {
+            id: 2,
+            title: "Para un día tranquilo",
+            artist: "Canción de ejemplo",
+            yt: "",
+            cover: ""
+          }
+        ]
+      };
+    }
+
+    function formatSpanishDate(iso) {
+      if (!iso || typeof iso !== "string") return "";
+      const parts = iso.split("-").map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return iso;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeJsonForScript(obj) {
+      return JSON.stringify(obj)
+        .replace(/</g, "\\u003c")
+        .replace(/\u2028/g, "\\u2028")
+        .replace(/\u2029/g, "\\u2029");
+    }
+
+    function loadState() {
+      if (IS_READ_ONLY && APP_CONFIG.data) {
+        const d = APP_CONFIG.data;
+        return {
+          scrapbookUrl: typeof d.scrapbookUrl === "string" ? d.scrapbookUrl : (SCRAPBOOK_REDIRECT_URL || ""),
+          heartMessage: d.heartMessage || createDefaultData().heartMessage,
+          memories: Array.isArray(d.memories) ? d.memories : [],
+          letters: Array.isArray(d.letters) ? d.letters : [],
+          tracks: Array.isArray(d.tracks) ? d.tracks : []
+        };
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = createDefaultData();
+          return {
+            scrapbookUrl: typeof parsed.scrapbookUrl === "string" ? parsed.scrapbookUrl : def.scrapbookUrl,
+            heartMessage: parsed.heartMessage || def.heartMessage,
+            memories: Array.isArray(parsed.memories) ? parsed.memories : def.memories,
+            letters: Array.isArray(parsed.letters) && parsed.letters.length ? parsed.letters : def.letters,
+            tracks: Array.isArray(parsed.tracks) ? parsed.tracks : def.tracks
+          };
+        }
+      } catch (_) {}
+      return createDefaultData();
+    }
+
+    function saveState() {
+      if (IS_READ_ONLY) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {
+        showToast("No se pudo guardar localmente. Si subiste una foto muy grande, intenta con una más ligera.");
+      }
+    }
+
+    let state = loadState();
+    let activeLetterId = state.letters[0] ? state.letters[0].id : null;
+    let activeTrackId = state.tracks[0] ? state.tracks[0].id : null;
+    let isTrackPlaying = false;
+    let corazonEditing = false;
+    let corazonUnlockedOnce = false;
+    let calViewDate = new Date();
+    let selectedMemoryDate = null;
+    let topZ = 60;
+    const openApps = new Set();
+
+    /* ---------- Toast ---------- */
+    let toastTimer = null;
+    function showToast(html, ms = 3200) {
+      const el = document.getElementById("toast");
+      el.innerHTML = html;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+
+    /* ---------- Web Audio API (sonidos suaves) ---------- */
+    let audioCtx = null;
+    let isMuted = false;
+    function ensureAudio() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+    function tone(freq, dur = 0.22, delay = 0, vol = 0.055) {
+      if (isMuted) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime + delay;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(t);
+        o.stop(t + dur + 0.02);
+      } catch (_) {}
+    }
+    function playChime(kind) {
+      if (kind === "open") { tone(440, 0.28, 0, 0.05); tone(554.37, 0.3, 0.09, 0.05); tone(659.25, 0.42, 0.18, 0.05); }
+      else if (kind === "usb") { tone(587.33, 0.2, 0, 0.06); tone(880, 0.36, 0.09, 0.06); }
+      else if (kind === "unlock") { tone(523.25, 0.22, 0, 0.05); tone(659.25, 0.3, 0.09, 0.05); }
+      else if (kind === "pop") { tone(510, 0.1, 0, 0.03); }
+    }
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("icon-sound-on").classList.toggle("hidden", isMuted);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", isMuted);
+    }
+
+    /* ---------- Cielo nocturno ---------- */
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    let stars = [];
+    function initStars() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 92 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 1.6 + 0.35,
+        a: Math.random() * Math.PI * 2,
+        s: Math.random() * 0.011 + 0.004,
+        vy: Math.random() * 0.08 + 0.02
+      }));
+    }
+    function animateStars() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      for (const s of stars) {
+        s.a += s.s;
+        s.y -= s.vy;
+        if (s.y < -4) s.y = bgCanvas.height + 4;
+        const alpha = 0.2 + 0.6 * Math.abs(Math.sin(s.a));
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(228, 243, 255, ${alpha})`;
+        bgCtx.fill();
+      }
+      requestAnimationFrame(animateStars);
+    }
+    window.addEventListener("resize", initStars);
+    initStars();
+    animateStars();
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      const isDesktop = id === "screen-desktop";
+      bgCanvas.style.opacity = isDesktop ? "0" : "1";
+      document.getElementById("night-glow").style.opacity = isDesktop ? "0" : "1";
+    }
+
+    /* ---------- Pantalla 1: Sobre ---------- */
+    let envelopeOpened = false;
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      ensureAudio();
+      playChime("open");
+      document.getElementById("envelope").classList.add("open");
+      setTimeout(() => {
+        showScreen("screen-flower");
+        drawPixelFlower();
+      }, 950);
+    }
+    document.getElementById("envelope").addEventListener("click", openEnvelope);
+    document.getElementById("envelope").addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") openEnvelope();
+    });
+    document.getElementById("btn-open-envelope").addEventListener("click", openEnvelope);
+
+    /* ---------- Pantalla 2: Flor azul en pixel art ---------- */
+    function drawPixelFlower() {
+      const canvas = document.getElementById("flower-canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const grid = [
+        "................",
+        ".....BB..BB.....",
+        "....BSB..BSB....",
+        "...BSSBBBBSSB...",
+        "...BSSSSSSSSB...",
+        "..BSSPWGWPSSSB..",
+        "..BSSWGGGWSSSB..",
+        "...BSSPWGWPSSB..",
+        "...BSSSSSSSSB...",
+        "....BSSBBSSB.T..",
+        ".....BB..BB.TTT.",
+        ".......TT..TTTT.",
+        "......TTT...TT..",
+        ".......TT.......",
+        ".......TT.......",
+        ".......TT......."
+      ];
+      const palette = {
+        B: "#25529e",
+        S: "#5ea3f2",
+        P: "#9fd1ff",
+        W: "#f5fbff",
+        G: "#f0c96f",
+        T: "#4da387"
+      };
+      const pixels = [];
+      for (let y = 0; y < grid.length; y++) {
+        for (let x = 0; x < grid[y].length; x++) {
+          const ch = grid[y][x];
+          if (ch !== ".") pixels.push({ x, y, color: palette[ch] });
+        }
+      }
+      pixels.sort((a, b) => b.y - a.y || Math.abs(a.x - 7.5) - Math.abs(b.x - 7.5));
+
+      const cell = Math.floor(canvas.width / 16);
+      let i = 0;
+      const timer = setInterval(() => {
+        if (i >= pixels.length) {
+          clearInterval(timer);
+          document.getElementById("flower-frame").classList.add("flower-sway");
+          document.getElementById("flower-msg-box").classList.add("visible");
+          return;
+        }
+        const p = pixels[i++];
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x * cell + 1, p.y * cell + 1, cell - 2, cell - 2);
+      }, 24);
+    }
+
+    document.getElementById("btn-to-usb").addEventListener("click", () => {
+      playChime("pop");
+      showScreen("screen-usb");
+      setupUsbDrive();
+    });
+
+    /* ---------- Pantalla 3: Conectar USB ---------- */
+    const usbDrive = document.getElementById("usb-drive");
+    const usbPort = document.getElementById("usb-port");
+    let usbDragging = false, usbConnected = false;
+    let usbOffX = 0, usbOffY = 0, usbLastX = 0;
+
+    function setupUsbDrive() {
+      usbDrive.classList.remove("hidden");
+      const x = Math.min(window.innerWidth - 150, Math.max(24, window.innerWidth * 0.58));
+      const y = Math.min(window.innerHeight - 140, window.innerHeight * 0.49);
+      usbDrive.style.left = `${x}px`;
+      usbDrive.style.top = `${y}px`;
+      usbDrive.style.transform = "rotate(0deg)";
+    }
+
+    usbDrive.addEventListener("pointerdown", e => {
+      if (usbConnected) return;
+      ensureAudio();
+      usbDragging = true;
+      usbDrive.setPointerCapture(e.pointerId);
+      const r = usbDrive.getBoundingClientRect();
+      usbOffX = e.clientX - r.left;
+      usbOffY = e.clientY - r.top;
+      usbLastX = e.clientX;
+    });
+
+    window.addEventListener("pointermove", e => {
+      if (!usbDragging || usbConnected) return;
+      const x = e.clientX - usbOffX;
+      const y = e.clientY - usbOffY;
+      const dx = e.clientX - usbLastX;
+      usbLastX = e.clientX;
+      const tilt = Math.max(-16, Math.min(16, dx * 1.25));
+      usbDrive.style.left = `${x}px`;
+      usbDrive.style.top = `${y}px`;
+      usbDrive.style.transform = `rotate(${tilt}deg) scale(1.03)`;
+
+      const pr = usbPort.getBoundingClientRect();
+      const dist = Math.hypot((x + 12) - (pr.left + pr.width / 2), (y + 30) - (pr.top + pr.height / 2));
+      usbPort.classList.toggle("usb-port-glow", dist < 120);
+      if (dist < 64) snapUsbToPort();
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!usbDragging) return;
+      usbDragging = false;
+      if (!usbConnected) usbDrive.style.transform = "rotate(0deg)";
+    });
+
+    document.getElementById("btn-snap-usb").addEventListener("click", snapUsbToPort);
+    usbDrive.addEventListener("dblclick", snapUsbToPort);
+
+    function snapUsbToPort() {
+      if (usbConnected) return;
+      usbConnected = true;
+      usbDragging = false;
+      playChime("usb");
+      const pr = usbPort.getBoundingClientRect();
+      usbDrive.style.transition = "all 0.34s cubic-bezier(0.22, 1, 0.36, 1)";
+      usbDrive.style.left = `${pr.left + pr.width / 2 - 12}px`;
+      usbDrive.style.top = `${pr.top + pr.height / 2 - 30}px`;
+      usbDrive.style.transform = "rotate(0deg) scale(0.95)";
+      usbPort.classList.add("usb-port-glow");
+      document.getElementById("pc-led").classList.add("on");
+      document.getElementById("btn-snap-usb").classList.add("hidden");
+
+      const loadBox = document.getElementById("usb-loading");
+      const fill = document.getElementById("usb-bar-fill");
+      const pct = document.getElementById("usb-loading-pct");
+      loadBox.classList.add("visible");
+
+      let p = 0;
+      const iv = setInterval(() => {
+        p += 10;
+        const val = Math.min(100, p);
+        fill.style.width = `${val}%`;
+        pct.textContent = `${val}%`;
+        if (val >= 100) {
+          clearInterval(iv);
+          setTimeout(() => {
+            usbDrive.classList.add("hidden");
+            enterDesktop();
+          }, 280);
+        }
+      }, 75);
+    }
+
+    /* ---------- Pantalla 4: Escritorio ---------- */
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock-time").textContent = now.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("clock-date").textContent = now.toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    function enterDesktop() {
+      showScreen("screen-desktop");
+      openApp("corazon");
+      startFirstEntryLock();
+    }
+
+    function startFirstEntryLock() {
+      let sec = 5;
+      const closeBtn = document.getElementById("btn-close-corazon");
+      closeBtn.disabled = true;
+      closeBtn.textContent = `Cerrar (${sec}s)`;
+      renderCorazon(sec);
+
+      const iv = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          closeBtn.textContent = `Cerrar (${sec}s)`;
+          const noteEl = document.getElementById("corazon-lock-sec");
+          if (noteEl) noteEl.textContent = sec;
+        } else {
+          clearInterval(iv);
+          corazonUnlockedOnce = true;
+          playChime("unlock");
+          closeBtn.disabled = false;
+          closeBtn.textContent = "Cerrar";
+          const noteBox = document.getElementById("corazon-lock-note");
+          if (noteBox) noteBox.textContent = "Ya puedes cerrarlo y recorrer nuestro rincón.";
+          document.getElementById("btn-start").disabled = false;
+          document.querySelectorAll(".desktop-icon").forEach(el => el.classList.remove("disabled"));
+        }
+      }, 1000);
+    }
+
+    const APP_LABELS = {
+      corazon: "corazon.exe",
+      calendar: "Calendario",
+      letter: "Carta",
+      mixtape: "Mixtape"
+    };
+
+    function renderTaskbarPills() {
+      const box = document.getElementById("taskbar-pills");
+      box.innerHTML = "";
+      openApps.forEach(app => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "taskbar-pill";
+        b.textContent = APP_LABELS[app] || app;
+        b.onclick = () => {
+          const w = document.getElementById(`win-${app}`);
+          if (w) {
+            w.classList.remove("hidden");
+            w.style.zIndex = ++topZ;
+          }
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function openApp(app) {
+      const win = document.getElementById(`win-${app}`);
+      if (!win) return;
+      playChime("pop");
+      win.classList.remove("hidden");
+      win.style.zIndex = ++topZ;
+      openApps.add(app);
+      renderTaskbarPills();
+      if (app === "corazon") renderCorazon(corazonUnlockedOnce ? 0 : 5);
+      if (app === "calendar") renderCalendar();
+      if (app === "letter") renderLetters();
+      if (app === "mixtape") renderMixtape();
+    }
+
+    function closeApp(app) {
+      if (app === "corazon" && !corazonUnlockedOnce) return;
+      const win = document.getElementById(`win-${app}`);
+      if (win) win.classList.add("hidden");
+      openApps.delete(app);
+      renderTaskbarPills();
+      if (app === "mixtape") pauseTrack();
+    }
+
+    // Ventanas arrastrables desde la barra de título
+    document.querySelectorAll(".app-window").forEach(win => {
+      const bar = win.querySelector(".app-titlebar");
+      if (!bar) return;
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      bar.addEventListener("pointerdown", e => {
+        if (e.target.closest("button")) return;
+        win.style.zIndex = ++topZ;
+        const r = win.getBoundingClientRect();
+        win.style.transform = "none";
+        win.style.left = `${r.left}px`;
+        win.style.top = `${r.top}px`;
+        dragging = true;
+        sx = e.clientX;
+        sy = e.clientY;
+        ox = r.left;
+        oy = r.top;
+      });
+      window.addEventListener("pointermove", e => {
+        if (!dragging) return;
+        const nx = Math.max(6, Math.min(window.innerWidth - 100, ox + e.clientX - sx));
+        const ny = Math.max(6, Math.min(window.innerHeight - 90, oy + e.clientY - sy));
+        win.style.left = `${nx}px`;
+        win.style.top = `${ny}px`;
+      });
+      window.addEventListener("pointerup", () => { dragging = false; });
+    });
+
+    /* ---------- App A: corazon.exe ---------- */
+    function renderCorazon(lockSec = 0) {
+      const box = document.getElementById("corazon-content");
+      const msg = state.heartMessage || { title: "Hola, mi amor", body: "" };
+      const heartSvg = `
+        <div class="heart-orb">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 20.5l-1.35-1.23C5.8 14.88 2.6 12 2.6 8.45 2.6 5.55 4.88 3.3 7.75 3.3c1.62 0 3.18.76 4.25 1.96 1.07-1.2 2.63-1.96 4.25-1.96 2.87 0 5.15 2.25 5.15 5.15 0 3.55-3.2 6.43-8.05 10.82L12 20.5z"/>
+          </svg>
+        </div>`;
+
+      if (!IS_READ_ONLY && corazonEditing) {
+        box.innerHTML = `
+          <div class="heart-wrap">
+            ${heartSvg}
+            <div class="field" style="width:100%;text-align:left;">
+              <label for="heart-edit-title">Título</label>
+              <input id="heart-edit-title" type="text" value="${escapeHtml(msg.title)}" />
+            </div>
+            <div class="field" style="width:100%;text-align:left;">
+              <label for="heart-edit-body">Mensaje</label>
+              <textarea id="heart-edit-body" rows="4">${escapeHtml(msg.body)}</textarea>
+            </div>
+            <button type="button" class="btn-primary btn-sm" onclick="toggleCorazonEdit(false)">Listo</button>
+          </div>
+        `;
+        document.getElementById("heart-edit-title").addEventListener("input", e => {
+          state.heartMessage.title = e.target.value;
+          saveState();
+        });
+        document.getElementById("heart-edit-body").addEventListener("input", e => {
+          state.heartMessage.body = e.target.value;
+          saveState();
+        });
+        return;
+      }
+
+      const lockHtml = !corazonUnlockedOnce && lockSec > 0
+        ? `<div id="corazon-lock-note" class="heart-lock-note">Puedes cerrar en <span id="corazon-lock-sec">${lockSec}</span>s...</div>`
+        : "";
+      const editBtnHtml = !IS_READ_ONLY
+        ? `<button type="button" class="btn-ghost btn-sm edit-only" style="margin-top:14px;" onclick="toggleCorazonEdit(true)">Editar mensaje</button>`
+        : "";
+
+      box.innerHTML = `
+        <div class="heart-wrap">
+          ${heartSvg}
+          <h3 class="heart-title">${escapeHtml(msg.title)}</h3>
+          <p class="heart-message">${escapeHtml(msg.body)}</p>
+          ${lockHtml}
+          ${editBtnHtml}
+        </div>
+      `;
+    }
+
+    function toggleCorazonEdit(editing) {
+      if (IS_READ_ONLY) return;
+      corazonEditing = editing;
+      renderCorazon(0);
+    }
+
+    /* ---------- App B: Calendario ("Nuestra Historia") ---------- */
+    function renderCalendar() {
+      const year = calViewDate.getFullYear();
+      const month = calViewDate.getMonth();
+      document.getElementById("cal-month-label").textContent = calViewDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
+
+      const first = new Date(year, month, 1);
+      const offset = (first.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const grid = document.getElementById("cal-days");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < offset; i++) grid.appendChild(document.createElement("div"));
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const hasMem = state.memories.some(m => m.date === key);
+        const isSel = selectedMemoryDate === key;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cal-day-btn${hasMem ? " has-memory" : ""}${isSel ? " selected" : ""}`;
+        btn.innerHTML = `<span>${d}</span>${hasMem ? `<span class="cal-dot"></span>` : ""}`;
+        btn.onclick = () => {
+          playChime("pop");
+          selectedMemoryDate = selectedMemoryDate === key ? null : key;
+          renderCalendar();
+        };
+        grid.appendChild(btn);
+      }
+
+      document.getElementById("btn-show-all-memories").classList.toggle("hidden", !selectedMemoryDate);
+
+      const list = document.getElementById("memory-list");
+      list.innerHTML = "";
+      const items = selectedMemoryDate
+        ? state.memories.filter(m => m.date === selectedMemoryDate)
+        : state.memories;
+
+      if (!items.length) {
+        const hint = !IS_READ_ONLY && selectedMemoryDate
+          ? "No hay recuerdos en esta fecha. Toca '+ Agregar fecha' para guardar uno."
+          : "Aún no hay recuerdos guardados en esta fecha.";
+        list.innerHTML = `<div class="empty-state">${hint}</div>`;
+        return;
+      }
+
+      items
+        .slice()
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .forEach(mem => {
+          const card = document.createElement("div");
+          card.className = "memory-card";
+          const actionsHtml = !IS_READ_ONLY
+            ? `<div class="card-actions edit-only">
+                <button type="button" class="btn-icon" title="Editar" onclick="openMemoryModal(${mem.id})">✎</button>
+                <button type="button" class="btn-icon danger" title="Eliminar" onclick="deleteMemory(${mem.id})">✕</button>
+              </div>`
+            : "";
+          card.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div class="memory-date">${escapeHtml(formatSpanishDate(mem.date))}</div>
+              <div class="memory-title">${escapeHtml(mem.title)}</div>
+              ${mem.note ? `<div class="memory-note">${escapeHtml(mem.note)}</div>` : ""}
+            </div>
+            ${actionsHtml}
+          `;
+          list.appendChild(card);
+        });
+    }
+
+    function changeMonth(delta) {
+      calViewDate.setMonth(calViewDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function clearMemoryFilter() {
+      selectedMemoryDate = null;
+      renderCalendar();
+    }
+
+    function openMemoryModal(id = null) {
+      if (IS_READ_ONLY) return;
+      const existing = id !== null ? state.memories.find(m => m.id === id) : null;
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3 class="modal-title">${existing ? "Editar recuerdo" : "Agregar fecha"}</h3>
+              <button type="button" class="btn-icon" onclick="closeModal()">✕</button>
+            </div>
+            <form id="memory-form">
+              <div class="field">
+                <label for="mem-date">Fecha</label>
+                <input id="mem-date" type="date" required value="${escapeHtml(existing ? existing.date : (selectedMemoryDate || todayISO()))}" />
+              </div>
+              <div class="field">
+                <label for="mem-title">Recuerdo</label>
+                <input id="mem-title" type="text" required placeholder="Ej. Nuestro primer café juntos" value="${escapeHtml(existing ? existing.title : "")}" />
+              </div>
+              <div class="field">
+                <label for="mem-note">Algo pequeño</label>
+                <textarea id="mem-note" rows="3" placeholder="Escribe un detalle o una frase cortita...">${escapeHtml(existing ? (existing.note || "") : "")}</textarea>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn-ghost" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn-primary">Guardar recuerdo</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      document.getElementById("memory-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const date = document.getElementById("mem-date").value;
+        const title = document.getElementById("mem-title").value.trim();
+        const note = document.getElementById("mem-note").value.trim();
+        if (!date || !title) return;
+        if (existing) {
+          existing.date = date;
+          existing.title = title;
+          existing.note = note;
+        } else {
+          state.memories.push({ id: Date.now(), date, title, note });
+        }
+        saveState();
+        const [y, m] = date.split("-").map(Number);
+        calViewDate = new Date(y, m - 1, 1);
+        selectedMemoryDate = date;
+        closeModal();
+        renderCalendar();
+        showToast("Recuerdo guardado");
+      });
+    }
+
+    function deleteMemory(id) {
+      if (IS_READ_ONLY) return;
+      state.memories = state.memories.filter(m => m.id !== id);
+      saveState();
+      renderCalendar();
+      showToast("Recuerdo eliminado");
+    }
+
+    /* ---------- App C: Carta ---------- */
+    function renderLetters() {
+      const tabs = document.getElementById("letter-tabs");
+      const view = document.getElementById("letter-view");
+      tabs.innerHTML = "";
+
+      if (!state.letters.length) {
+        view.innerHTML = `<div class="empty-state">No hay cartas todavía.</div>`;
+        return;
+      }
+
+      if (!state.letters.some(l => l.id === activeLetterId)) {
+        activeLetterId = state.letters[0].id;
+      }
+
+      state.letters.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = item.id === activeLetterId ? "btn-primary btn-sm" : "btn-ghost btn-sm";
+        b.textContent = item.title || "Sin título";
+        b.onclick = () => {
+          activeLetterId = item.id;
+          renderLetters();
+        };
+        tabs.appendChild(b);
+      });
+
+      const current = state.letters.find(l => l.id === activeLetterId);
+      if (IS_READ_ONLY) {
+        view.innerHTML = `
+          <div class="letter-paper">
+            <div class="letter-header">
+              <div style="font-size:12.5px;color:#6b7b94;">${escapeHtml(current.date || "")}</div>
+              <div class="letter-stamp">♥</div>
+            </div>
+            <h3 class="letter-static-title">${escapeHtml(current.title || "")}</h3>
+            <p class="letter-static-body">${escapeHtml(current.body || "")}</p>
+            <div class="letter-footer">
+              <div class="letter-static-sign">${escapeHtml(current.sign || "")}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      view.innerHTML = `
+        <div class="letter-paper">
+          <div class="letter-header">
+            <input id="letter-date-in" type="text" class="letter-input-date" placeholder="Fecha..." value="${escapeHtml(current.date || "")}" />
+            <div class="letter-stamp">♥</div>
+          </div>
+          <input id="letter-title-in" type="text" class="letter-input-title" placeholder="Título de la carta..." value="${escapeHtml(current.title || "")}" />
+          <textarea id="letter-body-in" rows="8" class="letter-input-body" placeholder="Escribe aquí lo que sientes...">${escapeHtml(current.body || "")}</textarea>
+          <div class="letter-footer">
+            <input id="letter-sign-in" type="text" class="letter-input-sign" placeholder="Con cariño..." value="${escapeHtml(current.sign || "")}" />
+          </div>
+        </div>
+        <div class="letter-toolbar edit-only">
+          <button type="button" class="btn-ghost btn-sm" style="color:#c13f59;" onclick="deleteCurrentLetter()">Eliminar carta</button>
+          <span id="letter-autosave" class="autosave-badge">Guardado</span>
+        </div>
+      `;
+
+      const bind = (id, key, refreshTab = false) => {
+        document.getElementById(id).addEventListener("input", e => {
+          current[key] = e.target.value;
+          saveState();
+          const badge = document.getElementById("letter-autosave");
+          if (badge) badge.textContent = "Guardado";
+          if (refreshTab) {
+            const idx = state.letters.findIndex(l => l.id === activeLetterId);
+            if (tabs.children[idx]) tabs.children[idx].textContent = e.target.value || "Sin título";
+          }
+        });
+      };
+      bind("letter-date-in", "date");
+      bind("letter-title-in", "title", true);
+      bind("letter-body-in", "body");
+      bind("letter-sign-in", "sign");
+    }
+
+    function addNewLetter() {
+      if (IS_READ_ONLY) return;
+      const id = Date.now();
+      state.letters.push({
+        id,
+        date: formatSpanishDate(todayISO()),
+        title: `Carta ${state.letters.length + 1}`,
+        body: "",
+        sign: "Con cariño"
+      });
+      activeLetterId = id;
+      saveState();
+      renderLetters();
+      showToast("Nueva carta creada");
+    }
+
+    function deleteCurrentLetter() {
+      if (IS_READ_ONLY) return;
+      if (state.letters.length <= 1) {
+        showToast("Dejemos al menos una carta guardada.");
+        return;
+      }
+      state.letters = state.letters.filter(l => l.id !== activeLetterId);
+      activeLetterId = state.letters[0].id;
+      saveState();
+      renderLetters();
+      showToast("Carta eliminada");
+    }
+
+    /* ---------- App D: Mixtape ---------- */
+    function extractYtId(url) {
+      const m = String(url || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function renderMixtape() {
+      const list = document.getElementById("track-list");
+      list.innerHTML = "";
+
+      if (state.tracks.length && !state.tracks.some(t => t.id === activeTrackId)) {
+        activeTrackId = state.tracks[0].id;
+      }
+      const active = state.tracks.find(t => t.id === activeTrackId) || null;
+
+      document.getElementById("cassette-cover").src = (active && active.cover) ? active.cover : DEFAULT_COVER_SVG;
+      document.getElementById("cassette-title").textContent = active ? active.title : "Elige una canción";
+      document.getElementById("cassette-artist").textContent = active ? (active.artist || "Mixtape especial") : "Sin canciones aún";
+      document.getElementById("cassette-status-text").textContent = isTrackPlaying ? "Sonando" : "En pausa";
+      document.getElementById("cassette-dot").classList.toggle("playing", isTrackPlaying);
+      document.getElementById("reel-left").classList.toggle("spin", isTrackPlaying);
+      document.getElementById("reel-right").classList.toggle("spin", isTrackPlaying);
+      document.getElementById("btn-deck-play").textContent = isTrackPlaying ? "❚❚" : "▶";
+
+      if (!state.tracks.length) {
+        list.innerHTML = `<div class="empty-state">Aún no hay canciones en este mixtape.</div>`;
+        return;
+      }
+
+      state.tracks.forEach(tr => {
+        const isCurrent = tr.id === activeTrackId;
+        const row = document.createElement("div");
+        row.className = `track-row${isCurrent ? " active" : ""}`;
+        const actionsHtml = !IS_READ_ONLY
+          ? `<div class="card-actions edit-only">
+              <button type="button" class="btn-icon" title="Editar" onclick="openTrackModal(${tr.id})">✎</button>
+              <button type="button" class="btn-icon danger" title="Eliminar" onclick="deleteTrack(${tr.id})">✕</button>
+            </div>`
+          : "";
+        row.innerHTML = `
+          <img class="track-thumb" src="${escapeHtml(tr.cover || DEFAULT_COVER_SVG)}" alt="Portada" onerror="this.src='${DEFAULT_COVER_SVG}'" onclick="selectTrack(${tr.id}, true)" />
+          <div class="track-info" onclick="selectTrack(${tr.id}, true)">
+            <p class="track-title">${escapeHtml(tr.title)}</p>
+            <p class="track-artist">${escapeHtml(tr.artist || "Sin artista")}</p>
+          </div>
+          <button type="button" class="btn-primary btn-sm" onclick="selectTrack(${tr.id}, true)">${isCurrent && isTrackPlaying ? "❚❚" : "▶"}</button>
+          ${actionsHtml}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function syncYoutubeEmbed() {
+      const box = document.getElementById("yt-embed-box");
+      const note = document.getElementById("yt-fallback-note");
+      const active = state.tracks.find(t => t.id === activeTrackId);
+      if (!isTrackPlaying || !active) {
+        box.innerHTML = "";
+        box.classList.add("hidden");
+        note.classList.add("hidden");
+        return;
+      }
+      const ytId = extractYtId(active.yt);
+      if (ytId) {
+        box.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        box.classList.remove("hidden");
+        note.classList.add("hidden");
+      } else {
+        box.innerHTML = "";
+        box.classList.add("hidden");
+        note.textContent = active.yt
+          ? "El enlace de YouTube no parece válido. Los carretes siguen girando mientras tanto."
+          : "Reproducción visual activa (esta canción aún no tiene enlace de YouTube).";
+        note.classList.remove("hidden");
+      }
+    }
+
+    function selectTrack(id, toggleIfSame = false) {
+      if (activeTrackId === id && toggleIfSame) {
+        isTrackPlaying = !isTrackPlaying;
+      } else {
+        activeTrackId = id;
+        isTrackPlaying = true;
+      }
+      playChime("pop");
+      renderMixtape();
+      syncYoutubeEmbed();
+    }
+
+    function togglePlayCurrent() {
+      if (!state.tracks.length) return;
+      if (!activeTrackId) activeTrackId = state.tracks[0].id;
+      isTrackPlaying = !isTrackPlaying;
+      renderMixtape();
+      syncYoutubeEmbed();
+    }
+
+    function pauseTrack() {
+      isTrackPlaying = false;
+      syncYoutubeEmbed();
+      renderMixtape();
+    }
+
+    function prevTrack() {
+      if (!state.tracks.length) return;
+      const idx = Math.max(0, state.tracks.findIndex(t => t.id === activeTrackId));
+      const nextIdx = (idx - 1 + state.tracks.length) % state.tracks.length;
+      selectTrack(state.tracks[nextIdx].id, false);
+    }
+
+    function nextTrack() {
+      if (!state.tracks.length) return;
+      const idx = Math.max(0, state.tracks.findIndex(t => t.id === activeTrackId));
+      const nextIdx = (idx + 1) % state.tracks.length;
+      selectTrack(state.tracks[nextIdx].id, false);
+    }
+
+    function compressImageFile(file, maxWidth = 600, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openTrackModal(id = null) {
+      if (IS_READ_ONLY) return;
+      const existing = id !== null ? state.tracks.find(t => t.id === id) : null;
+      let pendingCover = existing ? (existing.cover || "") : "";
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3 class="modal-title">${existing ? "Editar canción" : "Agregar canción"}</h3>
+              <button type="button" class="btn-icon" onclick="closeModal()">✕</button>
+            </div>
+            <form id="track-form">
+              <div class="field">
+                <label for="tr-title">Título</label>
+                <input id="tr-title" type="text" required placeholder="Nombre de la canción" value="${escapeHtml(existing ? existing.title : "")}" />
+              </div>
+              <div class="field">
+                <label for="tr-artist">Artista o nota</label>
+                <input id="tr-artist" type="text" placeholder="Ej. Me recuerda a ti" value="${escapeHtml(existing ? (existing.artist || "") : "")}" />
+              </div>
+              <div class="field">
+                <label for="tr-yt">Enlace de YouTube (opcional)</label>
+                <input id="tr-yt" type="text" placeholder="https://www.youtube.com/watch?v=..." value="${escapeHtml(existing ? (existing.yt || "") : "")}" />
+              </div>
+              <div class="field">
+                <label>Portada (URL o imagen local)</label>
+                <div class="cover-preview-row">
+                  <img id="tr-cover-preview" class="cover-preview" src="${escapeHtml(pendingCover || DEFAULT_COVER_SVG)}" alt="Vista previa" />
+                  <div style="flex:1;min-width:0;">
+                    <input id="tr-cover-url" type="text" placeholder="https://... (opcional)" value="${escapeHtml(pendingCover && !pendingCover.startsWith("data:") ? pendingCover : "")}" />
+                    <input id="tr-cover-file" class="file-input" type="file" accept="image/*" />
+                  </div>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button type="button" class="btn-ghost" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn-primary">Guardar canción</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("tr-cover-url").addEventListener("input", e => {
+        const val = e.target.value.trim();
+        if (val) {
+          pendingCover = val;
+          document.getElementById("tr-cover-preview").src = val;
+        }
+      });
+
+      document.getElementById("tr-cover-file").addEventListener("change", async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file, 600, 0.78);
+          pendingCover = dataUrl;
+          document.getElementById("tr-cover-preview").src = dataUrl;
+          document.getElementById("tr-cover-url").value = "";
+        } catch (_) {
+          showToast("No se pudo procesar esa imagen.");
+        }
+      });
+
+      document.getElementById("track-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const title = document.getElementById("tr-title").value.trim();
+        if (!title) return;
+        const artist = document.getElementById("tr-artist").value.trim();
+        const yt = document.getElementById("tr-yt").value.trim();
+        if (existing) {
+          existing.title = title;
+          existing.artist = artist;
+          existing.yt = yt;
+          existing.cover = pendingCover;
+        } else {
+          const newId = Date.now();
+          state.tracks.push({ id: newId, title, artist, yt, cover: pendingCover });
+          activeTrackId = newId;
+        }
+        saveState();
+        closeModal();
+        renderMixtape();
+        showToast("Canción guardada");
+      });
+    }
+
+    function deleteTrack(id) {
+      if (IS_READ_ONLY) return;
+      state.tracks = state.tracks.filter(t => t.id !== id);
+      if (activeTrackId === id) {
+        activeTrackId = state.tracks[0] ? state.tracks[0].id : null;
+        isTrackPlaying = false;
+        syncYoutubeEmbed();
+      }
+      saveState();
+      renderMixtape();
+      showToast("Canción eliminada");
+    }
+
+    /* ---------- App E: Scrapbook ---------- */
+    function isValidScrapbookUrl(url) {
+      const trimmed = String(url || "").trim();
+      if (!trimmed) return false;
+      if (/^javascript:/i.test(trimmed) || /^data:/i.test(trimmed)) return false;
+      return /^https?:\/\//i.test(trimmed) || /^\.?\.?\//.test(trimmed) || /^[a-z0-9_-]+\.html/i.test(trimmed);
+    }
+
+    function openScrapbook() {
+      const url = String(state.scrapbookUrl || SCRAPBOOK_REDIRECT_URL || "").trim();
+      if (!url) {
+        showToast(
+          IS_READ_ONLY
+            ? "Aún no hay un enlace de Scrapbook configurado."
+            : "Puedes pegar tu enlace en SCRAPBOOK_REDIRECT_URL o al guardar el HTML."
+        );
+        return;
+      }
+      if (!isValidScrapbookUrl(url)) {
+        showToast("El enlace del Scrapbook no parece válido.");
+        return;
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+      showToast(`Abriendo Scrapbook... <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Abrir aquí</a>`, 4600);
+    }
+
+    /* ---------- Modal general ---------- */
+    function closeModal() {
+      document.getElementById("modal-root").innerHTML = "";
+    }
+
+    /* ---------- EXPORTADOR A HTML DE SOLO LECTURA ---------- */
+    function buildExportedHtml() {
+      const snapshot = {
+        letters: state.letters,
+        memories: state.memories,
+        tracks: state.tracks,
+        heartMessage: state.heartMessage,
+        scrapbookUrl: state.scrapbookUrl || SCRAPBOOK_REDIRECT_URL || ""
+      };
+      const startMarker = "/*__EXPORT_CONFIG_" + "START__*/";
+      const endMarker = "/*__EXPORT_CONFIG_" + "END__*/";
+      const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp(esc(startMarker) + "[\\s\\S]*?" + esc(endMarker));
+      const newConfigBlock = `${startMarker}const APP_CONFIG = ${safeJsonForScript({ readOnly: true, data: snapshot })};${endMarker}`;
+
+      if (!re.test(PRISTINE_HTML)) {
+        return PRISTINE_HTML;
+      }
+      return PRISTINE_HTML.replace(re, () => newConfigBlock);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Código HTML copiado al portapapeles.");
+      } catch (_) {
+        showToast("No se pudo copiar automáticamente.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openExportModal() {
+      if (IS_READ_ONLY) return;
+      const modalRoot = document.getElementById("modal-root");
+      modalRoot.innerHTML = `
+        <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
+          <div class="modal-card">
+            <div class="modal-head">
+              <h3 class="modal-title">Guardar HTML final</h3>
+              <button type="button" class="btn-icon" onclick="closeModal()">✕</button>
+            </div>
+            <p style="margin:0 0 14px;font-size:13px;line-height:1.55;color:#516686;">
+              Se descargará un archivo <strong>.html</strong> listo para compartir que abre desde el sobre cerrado, con todas tus cartas, recuerdos, canciones (e imágenes subidas), mensaje de <strong>corazon.exe</strong> y enlace de Scrapbook guardados adentro, y <strong>sin ningún botón para agregar, editar, borrar o exportar</strong>.
+            </p>
+            <div class="field">
+              <label for="exp-scrapbook">Enlace del Scrapbook (opcional)</label>
+              <input id="exp-scrapbook" type="text" placeholder="https://tu-enlace.com" value="${escapeHtml(state.scrapbookUrl || SCRAPBOOK_REDIRECT_URL || "")}" />
+            </div>
+            <div class="field">
+              <label for="exp-filename">Nombre del archivo</label>
+              <input id="exp-filename" type="text" value="super-azul.html" />
+            </div>
+            <div class="modal-actions" style="justify-content:space-between;">
+              <button type="button" class="btn-ghost btn-sm" onclick="copyExportedHtml()">Copiar código HTML</button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn-ghost btn-sm" onclick="closeModal()">Cerrar</button>
+                <button type="button" class="btn-primary btn-sm" onclick="downloadExportedHtml()">Descargar HTML</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncExportScrapbookUrl() {
+      const inp = document.getElementById("exp-scrapbook");
+      if (inp) {
+        state.scrapbookUrl = inp.value.trim();
+        saveState();
+      }
+    }
+
+    function downloadExportedHtml() {
+      if (IS_READ_ONLY) return;
+      syncExportScrapbookUrl();
+      let filename = (document.getElementById("exp-filename").value || "super-azul.html").trim();
+      if (!/\.html?$/i.test(filename)) filename += ".html";
+      const html = buildExportedHtml();
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Listo: se descargó <strong>${escapeHtml(filename)}</strong>.`);
+    }
+
+    function copyExportedHtml() {
+      if (IS_READ_ONLY) return;
+      syncExportScrapbookUrl();
+      const html = buildExportedHtml();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(html)
+          .then(() => showToast("Código HTML copiado al portapapeles."))
+          .catch(() => copyTextFallback(html));
+      } else {
+        copyTextFallback(html);
+      }
+    }
+  </script></body></html>
